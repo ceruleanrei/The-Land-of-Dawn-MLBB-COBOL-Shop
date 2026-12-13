@@ -13,9 +13,9 @@ const contentTypes = {
 };
 const startingProducts = [
   { id: 'diamonds', name: 'Diamonds Bundle', priceCents: 10000, currency: 'PHP', stock: 20 },
-  { id: 'kagura', name: 'Kagura', priceCents: 59900, currency: 'Diamonds', stock: 10 },
-  { id: 'lunox', name: 'Lunox', priceCents: 59900, currency: 'Diamonds', stock: 10 },
-  { id: 'starlight-card', name: 'Starlight Card', priceCents: 30000, currency: 'Diamonds', stock: 10 },
+  { id: 'kagura', name: 'Kagura', priceCents: 599.00, currency: 'Diamonds', stock: 6 },
+  { id: 'lunox', name: 'Lunox', priceCents: 599.00, currency: 'Diamonds', stock: 7 },
+  { id: 'starlight-card', name: 'Starlight Card', priceCents: 300, currency: 'Diamonds', stock: 10 },
 ];
 let products = startingProducts.map((product) => ({ ...product }));
 let checkoutQueue = Promise.resolve();
