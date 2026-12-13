@@ -1,8 +1,8 @@
+
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-
 const PORT = Number(process.env.PORT) || 4173;
 const COBOL_PROGRAM = path.join(__dirname, 'backend', 'shop');
 const COBOL_FIX = 'Run npm run build:cobol. If cobc is missing, rebuild the Codespace container or install GnuCOBOL.';
@@ -11,11 +11,11 @@ const contentTypes = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
 };
-
 const startingProducts = [
-  { id: 'espresso-machine', name: 'Espresso machine', priceCents: 18500, stock: 8 },
-  { id: 'ceramic-mug', name: 'Ceramic mug', priceCents: 1250, stock: 12 },
-  { id: 'coffee-beans', name: 'Coffee beans', priceCents: 1600, stock: 20 },
+  { id: 'diamonds', name: 'Diamonds Bundle', priceCents: 10000, currency: 'PHP', stock: 20 },
+  { id: 'kagura', name: 'Kagura', priceCents: 59900, currency: 'Diamonds', stock: 10 },
+  { id: 'lunox', name: 'Lunox', priceCents: 59900, currency: 'Diamonds', stock: 10 },
+  { id: 'starlight-card', name: 'Starlight Card', priceCents: 30000, currency: 'Diamonds', stock: 10 },
 ];
 let products = startingProducts.map((product) => ({ ...product }));
 let checkoutQueue = Promise.resolve();
@@ -30,7 +30,6 @@ function runCobol(args = [], input = '') {
     const process = spawn(COBOL_PROGRAM, args, { stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
-
     process.stdout.setEncoding('utf8');
     process.stderr.setEncoding('utf8');
     process.stdout.on('data', (chunk) => { stdout += chunk; });
@@ -83,7 +82,6 @@ async function performCheckout(body) {
   if (!body || !Array.isArray(body.items)) {
     return { status: 400, body: { error: 'Send an items array to place an order.' } };
   }
-
   const quantities = new Map();
   for (const item of body.items) {
     if (!item || typeof item.id !== 'string' || !Number.isSafeInteger(item.quantity)) {
@@ -100,7 +98,6 @@ async function performCheckout(body) {
     }
     quantities.set(item.id, item.quantity);
   }
-
   const orderItems = products.map((product) => ({
     ...product,
     quantity: quantities.get(product.id) || 0,
@@ -109,7 +106,6 @@ async function performCheckout(body) {
     const sign = quantity < 0 ? '-' : '+';
     return `${sign}${String(Math.abs(quantity)).padStart(6, '0')}${String(priceCents).padStart(8, '0')}${String(stock).padStart(6, '0')}`;
   }).join('\n') + '\n';
-
   let output;
   try {
     output = await runCobol([], input);
@@ -123,21 +119,19 @@ async function performCheckout(body) {
   if (output.startsWith('ERROR|')) {
     return { status: 409, body: { error: output.slice('ERROR|'.length) } };
   }
-
-  const result = /^OK\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{15})$/.exec(output);
+  const result = /^OK\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{1,15})\|(\d{1,15})$/.exec(output);
   if (!result) {
     return {
       status: 502,
       body: { error: 'COBOL returned an unexpected checkout result.', detail: output, fix: COBOL_FIX },
     };
   }
-
-  const newStocks = result.slice(1, 4).map(Number);
-  const totalCents = Number(result[4]);
+  const newStocks = result.slice(1, 5).map(Number);
+  const totalCents = Number(result[5]);
+  const totalDiamondsCents = Number(result[6]);
   if (orderItems.some((item, index) => newStocks[index] !== item.stock - item.quantity)) {
     return { status: 502, body: { error: 'COBOL returned inconsistent stock values.' } };
   }
-
   products = products.map((product, index) => ({ ...product, stock: newStocks[index] }));
   const receiptItems = orderItems
     .filter((item) => item.quantity > 0)
@@ -146,12 +140,13 @@ async function performCheckout(body) {
       name: item.name,
       quantity: item.quantity,
       priceCents: item.priceCents,
+      currency: item.currency,
       lineTotalCents: item.quantity * item.priceCents,
     }));
 
   return {
     status: 200,
-    body: { items: receiptItems, products, totalCents },
+    body: { items: receiptItems, products, totalCents, totalDiamondsCents },
   };
 }
 
@@ -169,7 +164,6 @@ async function handleApi(request, response, pathname) {
     }
     return;
   }
-
   if (request.method === 'GET' && pathname === '/api/products') {
     sendJson(response, 200, { products });
     return;
@@ -184,7 +178,6 @@ async function handleApi(request, response, pathname) {
     }
     return;
   }
-
   if (request.method === 'POST' && pathname === '/api/reset') {
     const resetProducts = await resetInventory();
     sendJson(response, 200, { products: resetProducts });
@@ -200,7 +193,6 @@ const server = http.createServer(async (request, response) => {
     await handleApi(request, response, pathname);
     return;
   }
-
   const requestedPath = pathname === '/' ? '/index.html' : pathname;
   const filePath = path.resolve(__dirname, `.${requestedPath}`);
   if (!filePath.startsWith(`${__dirname}${path.sep}`)) {
@@ -218,7 +210,6 @@ const server = http.createServer(async (request, response) => {
     response.end(contents);
   });
 });
-
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Corner Shop listening on http://0.0.0.0:${PORT}`);
+  console.log(`Land of Dawn Shop listening on http://0.0.0.0:${PORT}`);
 });

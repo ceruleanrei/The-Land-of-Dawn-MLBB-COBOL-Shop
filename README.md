@@ -1,4 +1,4 @@
-# Corner Shop Project
+# Land of Dawn Shop Project
 
 The working shop project follows this path:
 

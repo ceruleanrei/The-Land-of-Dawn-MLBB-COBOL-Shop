@@ -268,3 +268,65 @@ footer { min-height: 55px; display: flex; align-items: center; justify-content: 
   .add-button { grid-column: 2; justify-self: start; padding: 7px 10px; }
   footer { padding: 0 20px; }
 }
+
+/* ===== LAND OF DAWN MLBB THEME ===== */
+
+body {
+    background-color: #080d1b;
+    background-image:
+        linear-gradient(
+            rgba(5, 9, 24, 0.78),
+            rgba(8, 13, 32, 0.90)
+        ),
+        url("images/mlbb-background.jpg");
+
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: #f5f0df;
+}
+
+/* Product cards */
+.product {
+    background: rgba(13, 23, 45, 0.92);
+    border: 1px solid rgba(212, 175, 91, 0.45);
+    border-radius: 12px;
+    color: #f5f0df;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* Product names */
+.product h3 {
+    color: #e9c878;
+}
+
+/* Product descriptions */
+.product p {
+    color: #c5cce0;
+}
+
+/* Product prices */
+.product-meta {
+    color: #f4d58b;
+}
+
+/* Buttons */
+.add-button {
+    background: linear-gradient(135deg, #b58a3b, #e3c477);
+    color: #101629;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.add-button:hover {
+    filter: brightness(1.15);
+}
+
+/* Basket */
+#basket-items,
+#basket-total {
+    color: #f5f0df;
+}
